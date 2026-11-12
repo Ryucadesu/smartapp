@@ -1,75 +1,117 @@
-// Blueprint / Struktur Data (Model) untuk merepresentasikan entitas barang dagangan kasir
-class Produk {
-  // --- DEKLARASI VARIABEL ATRIBUT MODEL (PROPERTIES) ---
-  final int id;             // Identitas unik produk
-  final String nama;        // Nama barang dagangan
-  final String kategori;    // Kelompok kategori: Makanan/Minuman/Snack
-  final double harga;       // Harga jual satuan dalam Rupiah
-  final int stok;           // Sisa jumlah persediaan unit barang
-  final String gambarUrl;   // Tautan URL foto produk dari internet
-  final int diskonPersen;   // Nilai promo potongan harga dalam persen
 
+// Model data produk untuk aplikasi SmartKasir
+
+class Produk {
+  final int? id;
+  final String kodeProduk;
+  final String nama;
+  final String kategori;
+  final double hargaBeli;
+  final double hargaJual;
+  final int stok;
+  final String gambarUrl;
+  final int diskonPersen;
+
+  // Konstruktor produk
   const Produk({
-    required this.id,
+    this.id,
+    required this.kodeProduk,
     required this.nama,
     required this.kategori,
-    required this.harga,
+    required this.hargaBeli,
+    required this.hargaJual,
     required this.stok,
     required this.gambarUrl,
-    this.diskonPersen = 0,  // Opsional: 0 jika produk tidak memiliki diskon
+    this.diskonPersen = 0,
   });
+
+  // Mengubah data Produk menjadi Map agar bisa disimpan ke SQLite
+  Map<String, dynamic> toMap() {
+    return {
+      'id': id,
+      'kode_produk': kodeProduk,
+      'nama_produk': nama,
+      'kategori': kategori,
+      'harga_beli': hargaBeli,
+      'harga_jual': hargaJual,
+      'stok': stok,
+      'gambar_path': gambarUrl,
+      'diskon_persen': diskonPersen,
+      'created_at': DateTime.now().toIso8601String(),
+    };
+  }
+
+  // Mengubah data dari SQLite menjadi objek Produk
+  factory Produk.fromMap(Map<String, dynamic> map) {
+    return Produk(
+      id: map['id'] as int?,
+      kodeProduk: map['kode_produk'] as String,
+      nama: map['nama_produk'] as String,
+      kategori: map['kategori'] as String,
+      hargaBeli: (map['harga_beli'] as num).toDouble(),
+      hargaJual: (map['harga_jual'] as num).toDouble(),
+      stok: map['stok'] as int,
+      gambarUrl: map['gambar_path'] as String? ?? '',
+      diskonPersen: map['diskon_persen'] as int? ?? 0,
+    );
+  }
 }
 
-// --- DAFTAR KOLEKSI DATA DUMMY PRODUK ---
-final List<Produk> daftarProdukDummy = [
+// Enam data produk awal bawaan SmartKasir
+final List<Produk> produkAwalSQLite = [
   const Produk(
-    id: 1,
+    kodeProduk: 'PRD-001',
     nama: 'Kopi Susu Gula Aren 250ml',
     kategori: 'Minuman',
-    harga: 18000,
-    stok: 24,               // Persediaan aman (> 5) -> badge hijau
-    gambarUrl: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=300',
-    diskonPersen: 20,       // [LIVE TWEAK 3] Promo 20% khusus produk ini
+    hargaBeli: 10000,
+    hargaJual: 18000,
+    stok: 24,
+    gambarUrl: 'https://images.unsplash.com/photo-1541167760496-1628856ab772?w=500',
   ),
   const Produk(
-    id: 2,
+    kodeProduk: 'PRD-002',
     nama: 'Roti Bakar Cokelat Keju',
     kategori: 'Makanan',
-    harga: 15000,
-    stok: 5,                // Persediaan menipis (<= 5) -> badge kuning
-    gambarUrl: 'https://images.unsplash.com/photo-1584776296944-ab6fb57b0bdd?w=300',
+    hargaBeli: 8000,
+    hargaJual: 15000,
+    stok: 5,
+    gambarUrl: 'https://images.unsplash.com/photo-1584776296944-ab6fb57b0bdd?w=500',
   ),
   const Produk(
-    id: 3,
+    kodeProduk: 'PRD-003',
     nama: 'Matcha Latte Ice',
     kategori: 'Minuman',
-    harga: 22000,
-    stok: 0,                // Persediaan habis -> badge merah & tombol nonaktif
-    gambarUrl: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=300',
+    hargaBeli: 12000,
+    hargaJual: 22000,
+    stok: 0,
+    gambarUrl: 'https://images.unsplash.com/photo-1536256263959-770b48d82b0a?w=500',
   ),
   const Produk(
-    id: 4,
+    kodeProduk: 'PRD-004',
     nama: 'Nasi Goreng Banjar Spesial',
     kategori: 'Makanan',
-    harga: 25000,
-    stok: 12,               // Persediaan aman
-    gambarUrl: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=300',
-    diskonPersen: 10,       // Promo diskon 10%
+    hargaBeli: 15000,
+    hargaJual: 25000,
+    stok: 12,
+    gambarUrl: 'https://images.unsplash.com/photo-1603133872878-684f208fb84b?w=500',
+    diskonPersen: 10,
   ),
   const Produk(
-    id: 5,
-    nama: 'Kentang Goreng Crispy',
+    kodeProduk: 'PRD-005',
+    nama: 'Keripik Singkong Pedas Manis',
     kategori: 'Snack',
-    harga: 12000,
-    stok: 18,
-    gambarUrl: 'https://images.unsplash.com/photo-1576107232684-1279f3908594?w=300',
+    hargaBeli: 6000,
+    hargaJual: 12000,
+    stok: 30,
+    gambarUrl: 'https://images.unsplash.com/photo-1566478989037-eec170784d0b?w=500',
   ),
   const Produk(
-    id: 6,
-    nama: 'Air Mineral Botol 600ml',
-    kategori: 'Minuman',
-    harga: 5000,
-    stok: 40,
-    gambarUrl: 'https://images.unsplash.com/photo-1523362628745-0c100150b504?w=300',
+    kodeProduk: 'PRD-006',
+    nama: 'Pisang Goreng Pasir Crispy',
+    kategori: 'Snack',
+    hargaBeli: 7000,
+    hargaJual: 14000,
+    stok: 8,
+    gambarUrl: 'https://images.unsplash.com/photo-1528735602780-2552fd46c7af?w=500',
   ),
 ];
