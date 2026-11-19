@@ -2,7 +2,7 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import '../models/produk.dart';
-import '../helper/database_helper.dart';
+import '../helpers/database_helper.dart';
 import 'form_produk_page.dart';
 
 class DashboardPage extends StatefulWidget {
