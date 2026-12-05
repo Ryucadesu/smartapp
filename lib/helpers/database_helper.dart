@@ -453,6 +453,27 @@ class DatabaseHelper {
     return 'INV-$kode-${urutan.toString().padLeft(3, '0')}';
   }
 
+  // [BARU MINGGU 15]: Kueri agregasi analitik Top Produk Terlaris
+  Future<List<Map<String, dynamic>>> getTopProdukTerlaris({
+    int limit = 5,
+  }) async {
+    final db = await instance.database;
+
+    final result = await db.rawQuery('''
+      SELECT
+        id_produk,
+        nama_produk,
+        COALESCE(SUM(jumlah_qty), 0) AS total_qty,
+        COALESCE(SUM(subtotal), 0) AS total_omzet
+      FROM detail_transaksi
+      GROUP BY id_produk, nama_produk
+      ORDER BY total_qty DESC, total_omzet DESC
+      LIMIT ?
+    ''', [limit]);
+
+    return result;
+  }
+
   // ===== CRUD PELANGGAN (M13) =====
   Future<int> insertPelanggan(Pelanggan pelanggan) async {
     final db = await instance.database;
